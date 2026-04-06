@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React — Guía de Cero a Experto</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --react-cyan: #58C4DC;
+  --react-dark: #23272F;
+  --react-darker: #16181D;
+  --react-card: #1C1F26;
+  --react-border: #2D3139;
+  --react-text: #D4D7DD;
+  --react-muted: #8B919A;
+  --react-accent: #149ECA;
+  --react-glow: rgba(88,196,220,0.12);
+  --react-code-bg: #1A1D23;
+  --react-success: #4ADE80;
+  --react-warning: #FBBF24;
+  --code-keyword: #C678DD;
+  --code-string: #98C379;
+  --code-func: #61AFEF;
+  --code-comment: #5C6370;
+  --code-tag: #E06C75;
+  --code-attr: #D19A66;
+  --radius: 12px;
+  --max-w: 900px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--react-border) var(--react-darker);
+}
+
+body {
+  font-family: 'Newsreader', Georgia, serif;
+  background: var(--react-darker);
+  color: var(--react-text);
+  font-size: 17px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--react-cyan);
+  color: var(--react-darker);
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(88,196,220,0.08) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+  50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+}
+
+.hero-atom {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  margin-bottom: 3rem;
+  z-index: 1;
+}
+
+.hero-atom .nucleus {
+  width: 24px;
+  height: 24px;
+  background: var(--react-cyan);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 30px rgba(88,196,220,0.6);
+}
+
+.hero-atom .orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180px;
+  height: 60px;
+  border: 1.5px solid rgba(88,196,220,0.3);
+  border-radius: 50%;
+  transform-origin: center;
+}
+
+.hero-atom .orbit:nth-child(2) { transform: translate(-50%, -50%) rotate(0deg); animation: spin 8s linear infinite; }
+.hero-atom .orbit:nth-child(3) { transform: translate(-50%, -50%) rotate(60deg); animation: spin 8s linear infinite 0.5s; }
+.hero-atom .orbit:nth-child(4) { transform: translate(-50%, -50%) rotate(120deg); animation: spin 8s linear infinite 1s; }
+
+.hero-atom .orbit::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--react-cyan);
+  border-radius: 50%;
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(88,196,220,0.8);
+}
+
+@keyframes spin {
+  to { transform: translate(-50%, -50%) rotate(calc(var(--base-rot, 0deg) + 360deg)); }
+}
+.hero-atom .orbit:nth-child(2) { --base-rot: 0deg; }
+.hero-atom .orbit:nth-child(3) { --base-rot: 60deg; }
+.hero-atom .orbit:nth-child(4) { --base-rot: 120deg; }
+
+.hero h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  font-weight: 900;
+  color: white;
+  letter-spacing: -0.03em;
+  position: relative;
+  z-index: 1;
+}
+
+.hero h1 span {
+  background: linear-gradient(135deg, var(--react-cyan), #A78BFA);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero .subtitle {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 300;
+  color: var(--react-muted);
+  margin-top: 1rem;
+  z-index: 1;
+  position: relative;
+}
+
+.hero .version {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--react-accent);
+  margin-top: 2rem;
+  z-index: 1;
+  position: relative;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--react-border);
+  padding: 0.4rem 1.2rem;
+  border-radius: 100px;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: bounce 2s ease infinite;
+  color: var(--react-muted);
+  font-size: 0.8rem;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ── SIDEBAR NAV ── */
+.sidebar-toggle {
+  position: fixed;
+  top: 1.2rem;
+  left: 1.2rem;
+  z-index: 1000;
+  background: var(--react-card);
+  border: 1px solid var(--react-border);
+  color: var(--react-text);
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: background 0.2s;
+}
+.sidebar-toggle:hover { background: var(--react-dark); }
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -340px;
+  width: 320px;
+  height: 100vh;
+  background: var(--react-dark);
+  border-right: 1px solid var(--react-border);
+  z-index: 999;
+  overflow-y: auto;
+  padding: 4.5rem 1.5rem 2rem;
+  transition: left 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+.sidebar.open { left: 0; }
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.sidebar-overlay.show { opacity: 1; pointer-events: auto; }
+
+.sidebar h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--react-muted);
+  margin: 1.5rem 0 0.5rem;
+}
+.sidebar h3:first-child { margin-top: 0; }
+
+.sidebar a {
+  display: block;
+  color: var(--react-text);
+  text-decoration: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 400;
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  transition: all 0.15s;
+  line-height: 1.5;
+}
+.sidebar a:hover {
+  background: var(--react-glow);
+  color: var(--react-cyan);
+}
+
+/* ── MAIN CONTENT ── */
+.content {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 2rem 6rem;
+}
+
+/* ── PART DIVIDERS ── */
+.part-header {
+  margin: 5rem 0 3rem;
+  padding: 3rem 0 2rem;
+  border-top: 1px solid var(--react-border);
+  position: relative;
+}
+
+.part-header::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background: var(--react-cyan);
+}
+
+.part-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--react-accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.part-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+/* ── HEADINGS ── */
+h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: white;
+  margin: 3.5rem 0 1rem;
+  letter-spacing: -0.01em;
+  position: relative;
+  padding-left: 1rem;
+}
+
+h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  width: 3px;
+  height: 1em;
+  background: var(--react-cyan);
+  border-radius: 2px;
+}
+
+h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--react-cyan);
+  margin: 2.5rem 0 0.75rem;
+}
+
+/* ── TEXT ── */
+p { margin-bottom: 1rem; }
+
+.highlight {
+  background: var(--react-glow);
+  border-left: 3px solid var(--react-cyan);
+  padding: 1rem 1.25rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin: 1.5rem 0;
+  font-style: italic;
+}
+
+.highlight strong {
+  color: var(--react-cyan);
+  font-style: normal;
+}
+
+/* ── CODE ── */
+pre {
+  background: var(--react-code-bg);
+  border: 1px solid var(--react-border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+  position: relative;
+}
+
+pre::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--react-muted);
+  background: var(--react-border);
+  padding: 0.2rem 0.7rem;
+  border-radius: 0 var(--radius) 0 6px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+p code, li code {
+  background: var(--react-code-bg);
+  border: 1px solid var(--react-border);
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  font-size: 0.82em;
+  color: var(--react-cyan);
+}
+
+.kw { color: var(--code-keyword); }
+.st { color: var(--code-string); }
+.fn { color: var(--code-func); }
+.cm { color: var(--code-comment); font-style: italic; }
+.tg { color: var(--code-tag); }
+.at { color: var(--code-attr); }
+.nr { color: var(--code-attr); }
+
+/* ── TABLES ── */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--react-border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th {
+  background: var(--react-card);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  color: var(--react-cyan);
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-bottom: 2px solid var(--react-border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--react-border);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(88,196,220,0.03); }
+
+/* ── BACK TO TOP ── */
+.to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 44px;
+  height: 44px;
+  background: var(--react-card);
+  border: 1px solid var(--react-border);
+  border-radius: 10px;
+  color: var(--react-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  z-index: 90;
+}
+.to-top.show { opacity: 1; transform: translateY(0); }
+.to-top:hover { background: var(--react-cyan); color: var(--react-darker); border-color: var(--react-cyan); }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--react-border);
+  max-width: var(--max-w);
+  margin: 0 auto;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  color: var(--react-muted);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .content { padding: 0 1.2rem 4rem; }
+  h2 { font-size: 1.4rem; }
+  .part-title { font-size: 1.7rem; }
+  pre { padding: 1rem; font-size: 0.78rem; }
+  table { font-size: 0.8rem; }
+  th, td { padding: 0.6rem 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR TOGGLE -->
+<button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+
+<!-- SIDEBAR -->
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<nav class="sidebar" id="sidebar">
+  <h3>Parte I — Fundamentos</h3>
+  <a href="#qué-es-react">1. ¿Qué es React?</a>
+  <a href="#entorno">2. Preparación del Entorno</a>
+  <h3>Parte II — JSX y Componentes</h3>
+  <a href="#jsx">3. JSX</a>
+  <a href="#componentes">4. Componentes</a>
+  <h3>Parte III — Hooks Fundamentales</h3>
+  <a href="#usestate">5. useState</a>
+  <a href="#useeffect">6. useEffect</a>
+  <a href="#useref">7. useRef</a>
+  <a href="#usememo">8. useMemo y useCallback</a>
+  <a href="#usereducer">9. useReducer</a>
+  <h3>Parte IV — Hooks Avanzados</h3>
+  <a href="#usecontext">10. useContext</a>
+  <a href="#custom-hooks">11. Custom Hooks</a>
+  <a href="#hooks-r19">12. useId, useTransition</a>
+  <h3>Parte V — React 19</h3>
+  <a href="#server-components">13. Server Components</a>
+  <a href="#actions">14. Actions</a>
+  <a href="#use-api">15. use() API</a>
+  <h3>Parte VI — Estado</h3>
+  <a href="#estado-cuando">16. Cuándo Usar Cada Solución</a>
+  <a href="#zustand">17. Zustand</a>
+  <a href="#tanstack-query">18. TanStack Query</a>
+  <h3>Parte VII — Routing</h3>
+  <a href="#react-router">19. React Router</a>
+  <a href="#nextjs-router">20. Next.js App Router</a>
+  <h3>Parte VIII — Formularios</h3>
+  <a href="#forms-basic">21. Controlados vs No Controlados</a>
+  <a href="#rhf">22. React Hook Form</a>
+  <h3>Parte IX — Estilado</h3>
+  <a href="#estilado">23. Opciones de Estilado</a>
+  <h3>Parte X — Patrones</h3>
+  <a href="#compound">24. Compound Components</a>
+  <a href="#render-props">25. Render Props y HOCs</a>
+  <a href="#error-boundary">26. Error Boundaries</a>
+  <a href="#suspense">27. Suspense y Lazy</a>
+  <h3>Parte XI — Testing</h3>
+  <a href="#testing">28. Testing en React</a>
+  <h3>Parte XII — Rendimiento</h3>
+  <a href="#rendimiento">29. Optimización</a>
+  <h3>Parte XIII — Next.js</h3>
+  <a href="#nextjs">30. ¿Por Qué Next.js?</a>
+  <a href="#server-actions">31. Server Actions</a>
+  <a href="#fetching-next">32. Fetching de Datos</a>
+  <h3>Parte XIV — Despliegue</h3>
+  <a href="#deploy">33. Despliegue</a>
+  <h3>Parte XV — Ecosistema</h3>
+  <a href="#ui-libs">34. Librerías UI</a>
+  <a href="#ecosistema">35. Paquetes Esenciales</a>
+  <a href="#a11y">36. Accesibilidad</a>
+  <h3>Parte XVI — Ruta</h3>
+  <a href="#ruta">37. Fases de Aprendizaje</a>
+  <a href="#recursos">38. Recursos Clave</a>
+  <a href="#consejos">39. Consejos Finales</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-atom">
+    <div class="nucleus"></div>
+    <div class="orbit"></div>
+    <div class="orbit"></div>
+    <div class="orbit"></div>
+  </div>
+  <h1><span>React</span></h1>
+  <p class="subtitle">Guía Completa: De Cero a Experto</p>
+  <span class="version">React 19 · TypeScript · Next.js · 2026</span>
+  <div class="scroll-hint">↓ scroll</div>
+</section>
+
+<!-- CONTENT -->
+<main class="content">
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE I -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte I</div>
+  <div class="part-title">Fundamentos</div>
+</div>
+
+<h2 id="qué-es-react">1. ¿Qué es React?</h2>
+<p>React es una librería de JavaScript creada por Meta (Facebook) en 2013 para construir interfaces de usuario declarativas y basadas en componentes. Su modelo de programación se centra en describir cómo debería verse la UI en cada estado, y React se encarga de actualizar el DOM eficientemente mediante un algoritmo de reconciliación (Virtual DOM).</p>
+<p>React no es un framework completo: se enfoca exclusivamente en la capa de vista. Para routing, gestión de estado global, fetching de datos y otras necesidades, se combina con librerías del ecosistema o frameworks como Next.js, Remix o Gatsby.</p>
+
+<div class="highlight">
+  <strong>¿Por qué React?</strong> Componentes reutilizables, Virtual DOM eficiente, ecosistema masivo, comunidad enorme, respaldo de Meta, amplia adopción empresarial (Meta, Netflix, Airbnb, Uber, Discord) y excelente integración con TypeScript.
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Característica</th><th>React</th><th>Vue</th><th>Angular</th><th>Svelte</th></tr>
+  <tr><td>Tipo</td><td>Librería</td><td>Framework progresivo</td><td>Framework completo</td><td>Compilador</td></tr>
+  <tr><td>Lenguaje</td><td>JSX + JS/TS</td><td>SFC + JS/TS</td><td>TypeScript</td><td>Svelte + JS/TS</td></tr>
+  <tr><td>Virtual DOM</td><td>Sí</td><td>Sí</td><td>No (Incremental DOM)</td><td>No (compilación)</td></tr>
+  <tr><td>Curva</td><td>Media</td><td>Baja-media</td><td>Alta</td><td>Baja</td></tr>
+  <tr><td>Ecosistema</td><td>Enorme</td><td>Grande</td><td>Incluido</td><td>Creciendo</td></tr>
+  <tr><td>Ideal para</td><td>Apps de toda escala</td><td>Apps medianas</td><td>Apps enterprise</td><td>Apps ligeras</td></tr>
+</table>
+</div>
+
+<h2 id="entorno">2. Preparación del Entorno</h2>
+<h3>2.1 Instalación de Node.js</h3>
+<p>React requiere Node.js 18+ (se recomienda 20 LTS o superior). Usa <code>nvm</code> para gestionar versiones.</p>
+<pre data-lang="bash"><code><span class="cm"># Instalar nvm</span>
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash
+
+<span class="cm"># Instalar Node.js LTS</span>
+nvm install --lts
+nvm use --lts
+node --version   <span class="cm"># v20.x o superior</span></code></pre>
+
+<h3>2.2 Crear un Proyecto React</h3>
+<p>Vite es el bundler moderno recomendado. Create React App (CRA) está obsoleto y no se recomienda para proyectos nuevos.</p>
+<pre data-lang="bash"><code><span class="cm"># Con Vite (recomendado)</span>
+npm create vite@latest mi-app -- --template react-ts
+cd mi-app
+npm install
+npm run dev
+
+<span class="cm"># Con Next.js (framework fullstack)</span>
+npx create-next-app@latest mi-app --typescript --tailwind --app
+cd mi-app
+npm run dev</code></pre>
+
+<h3>2.3 Estructura de Proyecto Vite + React</h3>
+<pre data-lang="structure"><code>mi-app/
+├── public/              <span class="cm"># Archivos estáticos</span>
+├── src/
+│   ├── assets/          <span class="cm"># Imágenes, fuentes</span>
+│   ├── components/      <span class="cm"># Componentes reutilizables</span>
+│   ├── App.tsx          <span class="cm"># Componente raíz</span>
+│   ├── main.tsx         <span class="cm"># Punto de entrada</span>
+│   └── vite-env.d.ts
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts</code></pre>
+
+<h3>2.4 Herramientas Esenciales</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>Herramienta</th><th>Propósito</th><th>Instalación</th></tr>
+  <tr><td>VS Code</td><td>Editor con excelente soporte React</td><td>Descarga desde web</td></tr>
+  <tr><td>ESLint</td><td>Linter para JS/TS</td><td><code>npm install -D eslint</code></td></tr>
+  <tr><td>Prettier</td><td>Formateador de código</td><td><code>npm install -D prettier</code></td></tr>
+  <tr><td>React DevTools</td><td>Extensión de navegador para debug</td><td>Chrome/Firefox Web Store</td></tr>
+  <tr><td>TypeScript</td><td>Tipado estático</td><td>Incluido con template react-ts</td></tr>
+</table>
+</div>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE II -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte II</div>
+  <div class="part-title">JSX y Componentes</div>
+</div>
+
+<h2 id="jsx">3. JSX: La Sintaxis de React</h2>
+<p>JSX (JavaScript XML) es una extensión de sintaxis que permite escribir HTML dentro de JavaScript. No es HTML: es azúcar sintáctico que se transforma en llamadas a <code>React.createElement()</code> durante la compilación.</p>
+
+<h3>3.1 Reglas Fundamentales de JSX</h3>
+<pre data-lang="tsx"><code><span class="cm">// 1. Un solo elemento raíz (o Fragment)</span>
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;&gt;</span>   <span class="cm">{/* Fragment: agrupa sin div extra */}</span>
+      <span class="tg">&lt;h1&gt;</span>Hola<span class="tg">&lt;/h1&gt;</span>
+      <span class="tg">&lt;p&gt;</span>Mundo<span class="tg">&lt;/p&gt;</span>
+    <span class="tg">&lt;/&gt;</span>
+  );
+}
+
+<span class="cm">// 2. Cerrar todas las etiquetas</span>
+<span class="tg">&lt;img</span> <span class="at">src</span>=<span class="st">"foto.jpg"</span> <span class="at">alt</span>=<span class="st">"Foto"</span> <span class="tg">/&gt;</span>
+
+<span class="cm">// 3. className en vez de class</span>
+<span class="tg">&lt;div</span> <span class="at">className</span>=<span class="st">"contenedor"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;label</span> <span class="at">htmlFor</span>=<span class="st">"nombre"</span><span class="tg">&gt;</span>Nombre<span class="tg">&lt;/label&gt;</span>
+<span class="tg">&lt;/div&gt;</span>
+
+<span class="cm">// 4. Expresiones JavaScript con {}</span>
+<span class="kw">const</span> nombre = <span class="st">'María'</span>;
+<span class="tg">&lt;p&gt;</span>{nombre} tiene {edad} años<span class="tg">&lt;/p&gt;</span>
+<span class="tg">&lt;p&gt;</span>{edad &gt;= <span class="nr">18</span> ? <span class="st">'Mayor'</span> : <span class="st">'Menor'</span>}<span class="tg">&lt;/p&gt;</span>
+
+<span class="cm">// 5. Estilos inline como objeto</span>
+<span class="tg">&lt;div</span> <span class="at">style</span>={{ <span class="at">backgroundColor</span>: <span class="st">'#f0f0f0'</span>, <span class="at">padding</span>: <span class="st">'1rem'</span> }}<span class="tg">&gt;</span></code></pre>
+
+<h3>3.2 Renderizado Condicional</h3>
+<pre data-lang="tsx"><code><span class="cm">// Ternario</span>
+{isLoggedIn ? <span class="tg">&lt;Dashboard /&gt;</span> : <span class="tg">&lt;Login /&gt;</span>}
+
+<span class="cm">// AND lógico</span>
+{mensajes.length &gt; <span class="nr">0</span> &amp;&amp; <span class="tg">&lt;Badge</span> <span class="at">count</span>={mensajes.length} <span class="tg">/&gt;</span>}
+
+<span class="cm">// Variable intermedia</span>
+<span class="kw">function</span> <span class="fn">Saludo</span>({ user }) {
+  <span class="kw">let</span> contenido;
+  <span class="kw">if</span> (user) {
+    contenido = <span class="tg">&lt;p&gt;</span>Hola, {user.nombre}<span class="tg">&lt;/p&gt;</span>;
+  } <span class="kw">else</span> {
+    contenido = <span class="tg">&lt;p&gt;</span>Inicia sesión<span class="tg">&lt;/p&gt;</span>;
+  }
+  <span class="kw">return</span> <span class="tg">&lt;div&gt;</span>{contenido}<span class="tg">&lt;/div&gt;</span>;
+}</code></pre>
+
+<h3>3.3 Renderizado de Listas</h3>
+<pre data-lang="tsx"><code><span class="kw">const</span> frutas = [<span class="st">'Manzana'</span>, <span class="st">'Banana'</span>, <span class="st">'Cereza'</span>];
+
+<span class="kw">function</span> <span class="fn">ListaFrutas</span>() {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;ul&gt;</span>
+      {frutas.<span class="fn">map</span>((fruta) =&gt; (
+        <span class="cm">// SIEMPRE usa una key única y estable</span>
+        <span class="tg">&lt;li</span> <span class="at">key</span>={fruta}<span class="tg">&gt;</span>{fruta}<span class="tg">&lt;/li&gt;</span>
+      ))}
+    <span class="tg">&lt;/ul&gt;</span>
+  );
+}</code></pre>
+
+<h2 id="componentes">4. Componentes</h2>
+<p>Los componentes son el bloque fundamental de React. Son funciones JavaScript que retornan JSX. Cada componente es una pieza independiente y reutilizable de la UI.</p>
+
+<h3>4.1 Componentes Funcionales con TypeScript</h3>
+<pre data-lang="tsx"><code><span class="kw">interface</span> SaludoProps {
+  nombre: <span class="fn">string</span>;
+  edad?: <span class="fn">number</span>;  <span class="cm">// prop opcional</span>
+}
+
+<span class="kw">function</span> <span class="fn">Saludo</span>({ nombre, edad = <span class="nr">25</span> }: SaludoProps) {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;div&gt;</span>
+      <span class="tg">&lt;h1&gt;</span>Hola, {nombre}<span class="tg">&lt;/h1&gt;</span>
+      <span class="tg">&lt;p&gt;</span>Tienes {edad} años<span class="tg">&lt;/p&gt;</span>
+    <span class="tg">&lt;/div&gt;</span>
+  );
+}
+
+<span class="cm">// Uso</span>
+<span class="tg">&lt;Saludo</span> <span class="at">nombre</span>=<span class="st">"María"</span> <span class="tg">/&gt;</span>
+<span class="tg">&lt;Saludo</span> <span class="at">nombre</span>=<span class="st">"Carlos"</span> <span class="at">edad</span>={<span class="nr">30</span>} <span class="tg">/&gt;</span></code></pre>
+
+<h3>4.2 Props y children</h3>
+<pre data-lang="tsx"><code><span class="cm">// children: contenido anidado</span>
+<span class="kw">interface</span> ContainerProps {
+  children: React.ReactNode;
+  className?: <span class="fn">string</span>;
+}
+
+<span class="kw">function</span> <span class="fn">Container</span>({ children, className = <span class="st">''</span> }: ContainerProps) {
+  <span class="kw">return</span> <span class="tg">&lt;div</span> <span class="at">className</span>={<span class="st">`container ${className}`</span>}<span class="tg">&gt;</span>{children}<span class="tg">&lt;/div&gt;</span>;
+}
+
+<span class="tg">&lt;Container</span> <span class="at">className</span>=<span class="st">"main"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;h1&gt;</span>Título<span class="tg">&lt;/h1&gt;</span>
+  <span class="tg">&lt;p&gt;</span>Contenido dentro del Container<span class="tg">&lt;/p&gt;</span>
+<span class="tg">&lt;/Container&gt;</span></code></pre>
+
+<h3>4.3 Composición de Componentes</h3>
+<pre data-lang="tsx"><code><span class="cm">// React favorece composición sobre herencia</span>
+<span class="kw">function</span> <span class="fn">Page</span>() {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;Layout&gt;</span>
+      <span class="tg">&lt;Header&gt;</span>
+        <span class="tg">&lt;Logo /&gt;</span>
+        <span class="tg">&lt;Nav</span> <span class="at">items</span>={menuItems} <span class="tg">/&gt;</span>
+      <span class="tg">&lt;/Header&gt;</span>
+      <span class="tg">&lt;Main&gt;</span>
+        <span class="tg">&lt;ArticleList</span> <span class="at">articles</span>={articles} <span class="tg">/&gt;</span>
+        <span class="tg">&lt;Sidebar&gt;</span>
+          <span class="tg">&lt;SearchBox /&gt;</span>
+          <span class="tg">&lt;TagCloud</span> <span class="at">tags</span>={tags} <span class="tg">/&gt;</span>
+        <span class="tg">&lt;/Sidebar&gt;</span>
+      <span class="tg">&lt;/Main&gt;</span>
+      <span class="tg">&lt;Footer /&gt;</span>
+    <span class="tg">&lt;/Layout&gt;</span>
+  );
+}</code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE III -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte III</div>
+  <div class="part-title">Hooks Fundamentales</div>
+</div>
+
+<h2 id="usestate">5. useState — Estado Local</h2>
+<p><code>useState</code> es el Hook más básico. Permite a un componente funcional mantener y actualizar estado. Cada llamada a la función setter provoca un re-render del componente.</p>
+<pre data-lang="tsx"><code><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="st">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">Contador</span>() {
+  <span class="kw">const</span> [count, setCount] = <span class="fn">useState</span>(<span class="nr">0</span>);
+
+  <span class="kw">return</span> (
+    <span class="tg">&lt;div&gt;</span>
+      <span class="tg">&lt;p&gt;</span>Contador: {count}<span class="tg">&lt;/p&gt;</span>
+      <span class="tg">&lt;button</span> <span class="at">onClick</span>={() =&gt; <span class="fn">setCount</span>(count + <span class="nr">1</span>)}<span class="tg">&gt;</span>+1<span class="tg">&lt;/button&gt;</span>
+      <span class="tg">&lt;button</span> <span class="at">onClick</span>={() =&gt; <span class="fn">setCount</span>(prev =&gt; prev - <span class="nr">1</span>)}<span class="tg">&gt;</span>-1<span class="tg">&lt;/button&gt;</span>
+      <span class="tg">&lt;button</span> <span class="at">onClick</span>={() =&gt; <span class="fn">setCount</span>(<span class="nr">0</span>)}<span class="tg">&gt;</span>Reset<span class="tg">&lt;/button&gt;</span>
+    <span class="tg">&lt;/div&gt;</span>
+  );
+}
+
+<span class="cm">// Estado con objetos — SIEMPRE spread del anterior</span>
+<span class="kw">const</span> [form, setForm] = <span class="fn">useState</span>({ nombre: <span class="st">''</span>, email: <span class="st">''</span> });
+
+<span class="kw">const</span> <span class="fn">handleChange</span> = (e) =&gt; {
+  setForm(prev =&gt; ({ ...prev, [e.target.name]: e.target.value }));
+};
+
+<span class="cm">// Estado con arrays</span>
+<span class="kw">const</span> [todos, setTodos] = <span class="fn">useState</span>&lt;<span class="fn">string</span>[]&gt;([]);
+setTodos(prev =&gt; [...prev, nuevoTodo]);               <span class="cm">// agregar</span>
+setTodos(prev =&gt; prev.<span class="fn">filter</span>((_, i) =&gt; i !== idx));   <span class="cm">// eliminar</span>
+setTodos(prev =&gt; prev.<span class="fn">map</span>((t, i) =&gt; i === idx ? v : t)); <span class="cm">// editar</span></code></pre>
+
+<h2 id="useeffect">6. useEffect — Efectos Secundarios</h2>
+<p><code>useEffect</code> sincroniza un componente con sistemas externos: APIs, suscripciones, temporizadores, el DOM directo. Se ejecuta después de que React actualiza el DOM.</p>
+<pre data-lang="tsx"><code><span class="kw">import</span> { useState, useEffect } <span class="kw">from</span> <span class="st">'react'</span>;
+
+<span class="cm">// Ejecutar al montar (array vacío)</span>
+<span class="fn">useEffect</span>(() =&gt; {
+  console.<span class="fn">log</span>(<span class="st">'Componente montado'</span>);
+  <span class="kw">return</span> () =&gt; console.<span class="fn">log</span>(<span class="st">'Desmontado'</span>); <span class="cm">// cleanup</span>
+}, []);
+
+<span class="cm">// Ejecutar cuando cambie una dependencia</span>
+<span class="fn">useEffect</span>(() =&gt; {
+  document.title = <span class="st">`${count} notificaciones`</span>;
+}, [count]);
+
+<span class="cm">// Fetch de datos (patrón común)</span>
+<span class="fn">useEffect</span>(() =&gt; {
+  <span class="kw">let</span> cancelled = <span class="kw">false</span>; <span class="cm">// evitar race conditions</span>
+
+  <span class="kw">async function</span> <span class="fn">fetchUser</span>() {
+    <span class="kw">try</span> {
+      <span class="fn">setLoading</span>(<span class="kw">true</span>);
+      <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`/api/users/${userId}`</span>);
+      <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+      <span class="kw">if</span> (!cancelled) <span class="fn">setUser</span>(data);
+    } <span class="kw">catch</span> (err) {
+      <span class="kw">if</span> (!cancelled) <span class="fn">setError</span>(err.message);
+    } <span class="kw">finally</span> {
+      <span class="kw">if</span> (!cancelled) <span class="fn">setLoading</span>(<span class="kw">false</span>);
+    }
+  }
+  <span class="fn">fetchUser</span>();
+  <span class="kw">return</span> () =&gt; { cancelled = <span class="kw">true</span>; };
+}, [userId]);</code></pre>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Dependencias</th><th>Cuándo se ejecuta</th><th>Uso típico</th></tr>
+  <tr><td>Sin array</td><td>Cada render</td><td>Casi nunca recomendado</td></tr>
+  <tr><td><code>[]</code></td><td>Solo al montar</td><td>Fetch inicial, suscripciones</td></tr>
+  <tr><td><code>[a, b]</code></td><td>Al montar + cuando a o b cambian</td><td>Sync con datos externos</td></tr>
+</table>
+</div>
+
+<h2 id="useref">7. useRef — Referencias</h2>
+<p><code>useRef</code> crea una referencia mutable que persiste entre renders sin causar re-renders. Se usa para acceder a elementos DOM y almacenar valores mutables.</p>
+<pre data-lang="tsx"><code><span class="cm">// Referencia a elemento DOM</span>
+<span class="kw">function</span> <span class="fn">SearchInput</span>() {
+  <span class="kw">const</span> inputRef = <span class="fn">useRef</span>&lt;HTMLInputElement&gt;(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() =&gt; {
+    inputRef.current?.<span class="fn">focus</span>(); <span class="cm">// auto-focus al montar</span>
+  }, []);
+
+  <span class="kw">return</span> <span class="tg">&lt;input</span> <span class="at">ref</span>={inputRef} <span class="at">placeholder</span>=<span class="st">"Buscar..."</span> <span class="tg">/&gt;</span>;
+}
+
+<span class="cm">// Almacenar valor mutable (sin re-render)</span>
+<span class="kw">const</span> intervalRef = <span class="fn">useRef</span>&lt;<span class="fn">number</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+<span class="kw">const</span> <span class="fn">start</span> = () =&gt; {
+  intervalRef.current = window.<span class="fn">setInterval</span>(() =&gt; {
+    <span class="fn">setSeconds</span>(prev =&gt; prev + <span class="nr">1</span>);
+  }, <span class="nr">1000</span>);
+};
+
+<span class="kw">const</span> <span class="fn">stop</span> = () =&gt; {
+  <span class="kw">if</span> (intervalRef.current) <span class="fn">clearInterval</span>(intervalRef.current);
+};</code></pre>
+
+<h2 id="usememo">8. useMemo y useCallback</h2>
+<p>Memorizan valores y funciones para evitar cálculos innecesarios. Úsalos <strong>solo cuando haya un problema de rendimiento real</strong>.</p>
+<pre data-lang="tsx"><code><span class="cm">// useMemo: memorizar valor computado costoso</span>
+<span class="kw">const</span> filtered = <span class="fn">useMemo</span>(() =&gt; {
+  <span class="kw">return</span> products.<span class="fn">filter</span>(p =&gt; p.category === filter);
+}, [products, filter]);
+
+<span class="cm">// useCallback: memorizar función</span>
+<span class="kw">const</span> handleClick = <span class="fn">useCallback</span>(() =&gt; {
+  <span class="fn">setCount</span>(prev =&gt; prev + <span class="nr">1</span>);
+}, []);
+
+<span class="cm">// ¡NO optimizar prematuramente!</span>
+<span class="cm">// Solo cuando se mida un problema real de rendimiento</span></code></pre>
+
+<h2 id="usereducer">9. useReducer — Estado Complejo</h2>
+<p><code>useReducer</code> es ideal para estado complejo con múltiples sub-valores. Sigue el patrón de Redux.</p>
+<pre data-lang="tsx"><code><span class="kw">type</span> Action =
+  | { type: <span class="st">'ADD_TODO'</span>; payload: <span class="fn">string</span> }
+  | { type: <span class="st">'TOGGLE_TODO'</span>; payload: <span class="fn">number</span> }
+  | { type: <span class="st">'DELETE_TODO'</span>; payload: <span class="fn">number</span> };
+
+<span class="kw">function</span> <span class="fn">reducer</span>(state: State, action: Action): State {
+  <span class="kw">switch</span> (action.type) {
+    <span class="kw">case</span> <span class="st">'ADD_TODO'</span>:
+      <span class="kw">return</span> { ...state, items: [...state.items, {
+        id: Date.<span class="fn">now</span>(), text: action.payload, completed: <span class="kw">false</span>
+      }]};
+    <span class="kw">case</span> <span class="st">'TOGGLE_TODO'</span>:
+      <span class="kw">return</span> { ...state, items: state.items.<span class="fn">map</span>(item =&gt;
+        item.id === action.payload
+          ? { ...item, completed: !item.completed }
+          : item
+      )};
+    <span class="kw">default</span>: <span class="kw">return</span> state;
+  }
+}
+
+<span class="kw">const</span> [state, dispatch] = <span class="fn">useReducer</span>(reducer, initialState);
+<span class="fn">dispatch</span>({ type: <span class="st">'ADD_TODO'</span>, payload: <span class="st">'Aprender React'</span> });</code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE IV -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte IV</div>
+  <div class="part-title">Hooks Avanzados y Context</div>
+</div>
+
+<h2 id="usecontext">10. useContext — Estado Global Ligero</h2>
+<p>Context permite compartir datos a través del árbol sin pasar props manualmente en cada nivel (prop drilling).</p>
+<pre data-lang="tsx"><code><span class="kw">const</span> AuthContext = <span class="fn">createContext</span>&lt;AuthContextType | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+<span class="cm">// Custom hook (mejor DX)</span>
+<span class="kw">function</span> <span class="fn">useAuth</span>() {
+  <span class="kw">const</span> ctx = <span class="fn">useContext</span>(AuthContext);
+  <span class="kw">if</span> (!ctx) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="st">'useAuth debe usarse dentro de AuthProvider'</span>);
+  <span class="kw">return</span> ctx;
+}
+
+<span class="cm">// Provider</span>
+<span class="kw">function</span> <span class="fn">AuthProvider</span>({ children }) {
+  <span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>(<span class="kw">null</span>);
+  <span class="kw">const</span> <span class="fn">login</span> = <span class="kw">async</span> (email, password) =&gt; { <span class="cm">/* ... */</span> };
+  <span class="kw">const</span> <span class="fn">logout</span> = () =&gt; <span class="fn">setUser</span>(<span class="kw">null</span>);
+
+  <span class="kw">return</span> (
+    <span class="tg">&lt;AuthContext.Provider</span> <span class="at">value</span>={{ user, login, logout }}<span class="tg">&gt;</span>
+      {children}
+    <span class="tg">&lt;/AuthContext.Provider&gt;</span>
+  );
+}
+
+<span class="cm">// Consumir en cualquier componente hijo</span>
+<span class="kw">const</span> { user, logout } = <span class="fn">useAuth</span>();</code></pre>
+
+<h2 id="custom-hooks">11. Custom Hooks</h2>
+<p>Los custom hooks encapsulan lógica reutilizable. Su nombre debe empezar con <code>use</code>.</p>
+<pre data-lang="tsx"><code><span class="cm">// useDebounce</span>
+<span class="kw">function</span> <span class="fn">useDebounce</span>&lt;T&gt;(value: T, delay: <span class="fn">number</span>): T {
+  <span class="kw">const</span> [debounced, setDebounced] = <span class="fn">useState</span>(value);
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="kw">const</span> timer = <span class="fn">setTimeout</span>(() =&gt; <span class="fn">setDebounced</span>(value), delay);
+    <span class="kw">return</span> () =&gt; <span class="fn">clearTimeout</span>(timer);
+  }, [value, delay]);
+  <span class="kw">return</span> debounced;
+}
+
+<span class="cm">// useFetch</span>
+<span class="kw">function</span> <span class="fn">useFetch</span>&lt;T&gt;(url: <span class="fn">string</span>) {
+  <span class="kw">const</span> [data, setData] = <span class="fn">useState</span>&lt;T | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+  <span class="kw">const</span> [loading, setLoading] = <span class="fn">useState</span>(<span class="kw">true</span>);
+  <span class="kw">const</span> [error, setError] = <span class="fn">useState</span>&lt;<span class="fn">string</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="kw">let</span> cancelled = <span class="kw">false</span>;
+    <span class="fn">fetch</span>(url)
+      .<span class="fn">then</span>(r =&gt; r.<span class="fn">json</span>())
+      .<span class="fn">then</span>(d =&gt; { <span class="kw">if</span> (!cancelled) <span class="fn">setData</span>(d); })
+      .<span class="fn">catch</span>(e =&gt; { <span class="kw">if</span> (!cancelled) <span class="fn">setError</span>(e.message); })
+      .<span class="fn">finally</span>(() =&gt; { <span class="kw">if</span> (!cancelled) <span class="fn">setLoading</span>(<span class="kw">false</span>); });
+    <span class="kw">return</span> () =&gt; { cancelled = <span class="kw">true</span>; };
+  }, [url]);
+
+  <span class="kw">return</span> { data, loading, error };
+}</code></pre>
+
+<h2 id="hooks-r19">12. useId, useTransition, useDeferredValue</h2>
+<pre data-lang="tsx"><code><span class="cm">// useId: IDs únicos para accesibilidad</span>
+<span class="kw">const</span> id = <span class="fn">useId</span>();
+<span class="tg">&lt;label</span> <span class="at">htmlFor</span>={id}<span class="tg">&gt;</span>Email<span class="tg">&lt;/label&gt;</span>
+<span class="tg">&lt;input</span> <span class="at">id</span>={id} <span class="tg">/&gt;</span>
+
+<span class="cm">// useTransition: marcar updates no urgentes</span>
+<span class="kw">const</span> [isPending, startTransition] = <span class="fn">useTransition</span>();
+<span class="kw">const</span> <span class="fn">handleChange</span> = (e) =&gt; {
+  <span class="fn">setQuery</span>(e.target.value);           <span class="cm">// urgente</span>
+  <span class="fn">startTransition</span>(() =&gt; {
+    <span class="fn">setResults</span>(<span class="fn">filterItems</span>(e.target.value)); <span class="cm">// no urgente</span>
+  });
+};
+
+<span class="cm">// useDeferredValue: diferir valor costoso</span>
+<span class="kw">const</span> deferredQuery = <span class="fn">useDeferredValue</span>(query);
+<span class="kw">const</span> isStale = query !== deferredQuery;</code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE V -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte V</div>
+  <div class="part-title">Novedades de React 19</div>
+</div>
+
+<h2 id="server-components">13. Server Components</h2>
+<p>Los React Server Components (RSC) renderizan en el servidor, enviando solo HTML al cliente. Reducen drásticamente el JavaScript enviado al navegador.</p>
+<pre data-lang="tsx"><code><span class="cm">// Server Component (por defecto en Next.js App Router)</span>
+<span class="kw">async function</span> <span class="fn">HomePage</span>() {
+  <span class="kw">const</span> posts = <span class="kw">await</span> db.post.<span class="fn">findMany</span>({
+    orderBy: { createdAt: <span class="st">'desc'</span> }, take: <span class="nr">10</span>,
+  });
+  <span class="kw">return</span> (
+    <span class="tg">&lt;main&gt;</span>
+      {posts.<span class="fn">map</span>(p =&gt; <span class="tg">&lt;ArticleCard</span> <span class="at">key</span>={p.id} <span class="at">post</span>={p} <span class="tg">/&gt;</span>)}
+    <span class="tg">&lt;/main&gt;</span>
+  );
+}
+
+<span class="cm">// Client Component: necesario para interactividad</span>
+<span class="st">'use client'</span>;
+<span class="kw">function</span> <span class="fn">LikeButton</span>({ postId }) {
+  <span class="kw">const</span> [liked, setLiked] = <span class="fn">useState</span>(<span class="kw">false</span>);
+  <span class="kw">return</span> <span class="tg">&lt;button</span> <span class="at">onClick</span>={() =&gt; <span class="fn">setLiked</span>(!liked)}<span class="tg">&gt;</span>{liked ? <span class="st">'❤️'</span> : <span class="st">'🤍'</span>}<span class="tg">&lt;/button&gt;</span>;
+}</code></pre>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Aspecto</th><th>Server Component</th><th>Client Component</th></tr>
+  <tr><td>Directiva</td><td>Ninguna (por defecto)</td><td><code>'use client'</code></td></tr>
+  <tr><td>Hooks</td><td>No disponibles</td><td>Disponibles</td></tr>
+  <tr><td>Acceso a BD</td><td>Sí (directo)</td><td>No (necesita API)</td></tr>
+  <tr><td>Event handlers</td><td>No</td><td>Sí</td></tr>
+  <tr><td>JS al navegador</td><td>Cero</td><td>Se envía el bundle</td></tr>
+</table>
+</div>
+
+<h2 id="actions">14. Actions y useActionState</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { useActionState } <span class="kw">from</span> <span class="st">'react'</span>;
+
+<span class="kw">async function</span> <span class="fn">submitForm</span>(prevState, formData) {
+  <span class="kw">const</span> name = formData.<span class="fn">get</span>(<span class="st">'name'</span>);
+  <span class="kw">try</span> {
+    <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'/api/contact'</span>, { method: <span class="st">'POST'</span>, body: <span class="fn">JSON.stringify</span>({ name }) });
+    <span class="kw">return</span> { success: <span class="kw">true</span>, message: <span class="st">'Enviado'</span> };
+  } <span class="kw">catch</span> {
+    <span class="kw">return</span> { success: <span class="kw">false</span>, message: <span class="st">'Error'</span> };
+  }
+}
+
+<span class="kw">function</span> <span class="fn">ContactForm</span>() {
+  <span class="kw">const</span> [state, formAction, isPending] = <span class="fn">useActionState</span>(submitForm, {});
+
+  <span class="kw">return</span> (
+    <span class="tg">&lt;form</span> <span class="at">action</span>={formAction}<span class="tg">&gt;</span>
+      <span class="tg">&lt;input</span> <span class="at">name</span>=<span class="st">"name"</span> <span class="at">required</span> <span class="tg">/&gt;</span>
+      <span class="tg">&lt;button</span> <span class="at">disabled</span>={isPending}<span class="tg">&gt;</span>
+        {isPending ? <span class="st">'Enviando...'</span> : <span class="st">'Enviar'</span>}
+      <span class="tg">&lt;/button&gt;</span>
+    <span class="tg">&lt;/form&gt;</span>
+  );
+}</code></pre>
+
+<h2 id="use-api">15. use() API</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { use, Suspense } <span class="kw">from</span> <span class="st">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">UserProfile</span>({ userPromise }) {
+  <span class="kw">const</span> user = <span class="fn">use</span>(userPromise); <span class="cm">// suspende hasta resolver</span>
+  <span class="kw">return</span> <span class="tg">&lt;h1&gt;</span>{user.nombre}<span class="tg">&lt;/h1&gt;</span>;
+}
+
+<span class="tg">&lt;Suspense</span> <span class="at">fallback</span>={<span class="tg">&lt;Spinner /&gt;</span>}<span class="tg">&gt;</span>
+  <span class="tg">&lt;UserProfile</span> <span class="at">userPromise</span>={<span class="fn">fetchUser</span>(<span class="nr">1</span>)} <span class="tg">/&gt;</span>
+<span class="tg">&lt;/Suspense&gt;</span></code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE VI -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte VI</div>
+  <div class="part-title">Gestión de Estado</div>
+</div>
+
+<h2 id="estado-cuando">16. Cuándo Usar Cada Solución</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Solución</th><th>Complejidad</th><th>Cuándo usar</th></tr>
+  <tr><td>useState</td><td>Baja</td><td>Estado local de un componente</td></tr>
+  <tr><td>useReducer</td><td>Media</td><td>Estado complejo con múltiples acciones</td></tr>
+  <tr><td>Context</td><td>Media</td><td>Estado compartido (tema, auth)</td></tr>
+  <tr><td>Zustand</td><td>Baja</td><td>Estado global simple y ligero</td></tr>
+  <tr><td>Redux Toolkit</td><td>Alta</td><td>Apps enterprise complejas</td></tr>
+  <tr><td>TanStack Query</td><td>Media</td><td>Cache y sync de datos del servidor</td></tr>
+</table>
+</div>
+
+<h2 id="zustand">17. Zustand — Estado Global Ligero</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { create } <span class="kw">from</span> <span class="st">'zustand'</span>;
+
+<span class="kw">const</span> useTodoStore = <span class="fn">create</span>((set) =&gt; ({
+  todos: [],
+  <span class="fn">addTodo</span>: (text) =&gt; <span class="fn">set</span>((s) =&gt; ({
+    todos: [...s.todos, { id: Date.<span class="fn">now</span>(), text, completed: <span class="kw">false</span> }],
+  })),
+  <span class="fn">toggleTodo</span>: (id) =&gt; <span class="fn">set</span>((s) =&gt; ({
+    todos: s.todos.<span class="fn">map</span>(t =&gt; t.id === id ? { ...t, completed: !t.completed } : t),
+  })),
+}));
+
+<span class="cm">// Uso — sin Provider necesario</span>
+<span class="kw">const</span> todos = <span class="fn">useTodoStore</span>(s =&gt; s.todos);
+<span class="kw">const</span> addTodo = <span class="fn">useTodoStore</span>(s =&gt; s.addTodo);</code></pre>
+
+<h2 id="tanstack-query">18. TanStack Query — Estado del Servidor</h2>
+<pre data-lang="tsx"><code><span class="kw">const</span> { data, isLoading, error } = <span class="fn">useQuery</span>({
+  queryKey: [<span class="st">'users'</span>],
+  queryFn: () =&gt; <span class="fn">fetch</span>(<span class="st">'/api/users'</span>).<span class="fn">then</span>(r =&gt; r.<span class="fn">json</span>()),
+  staleTime: <span class="nr">5</span> * <span class="nr">60</span> * <span class="nr">1000</span>, <span class="cm">// 5 min</span>
+});
+
+<span class="cm">// Mutaciones</span>
+<span class="kw">const</span> mutation = <span class="fn">useMutation</span>({
+  mutationFn: (newUser) =&gt; <span class="fn">fetch</span>(<span class="st">'/api/users'</span>, {
+    method: <span class="st">'POST'</span>, body: <span class="fn">JSON.stringify</span>(newUser),
+  }),
+  onSuccess: () =&gt; queryClient.<span class="fn">invalidateQueries</span>({ queryKey: [<span class="st">'users'</span>] }),
+});</code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE VII -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte VII</div>
+  <div class="part-title">Routing</div>
+</div>
+
+<h2 id="react-router">19. React Router</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { BrowserRouter, Routes, Route, Link, Outlet, Navigate } <span class="kw">from</span> <span class="st">'react-router'</span>;
+
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;BrowserRouter&gt;</span>
+      <span class="tg">&lt;Routes&gt;</span>
+        <span class="tg">&lt;Route</span> <span class="at">path</span>=<span class="st">"/"</span> <span class="at">element</span>={<span class="tg">&lt;Layout /&gt;</span>}<span class="tg">&gt;</span>
+          <span class="tg">&lt;Route</span> <span class="at">index</span> <span class="at">element</span>={<span class="tg">&lt;Home /&gt;</span>} <span class="tg">/&gt;</span>
+          <span class="tg">&lt;Route</span> <span class="at">path</span>=<span class="st">"blog"</span> <span class="at">element</span>={<span class="tg">&lt;Blog /&gt;</span>} <span class="tg">/&gt;</span>
+          <span class="tg">&lt;Route</span> <span class="at">path</span>=<span class="st">"blog/:slug"</span> <span class="at">element</span>={<span class="tg">&lt;Detail /&gt;</span>} <span class="tg">/&gt;</span>
+          <span class="tg">&lt;Route</span> <span class="at">path</span>=<span class="st">"dashboard"</span> <span class="at">element</span>={<span class="tg">&lt;Protected&gt;&lt;Dashboard /&gt;&lt;/Protected&gt;</span>} <span class="tg">/&gt;</span>
+          <span class="tg">&lt;Route</span> <span class="at">path</span>=<span class="st">"*"</span> <span class="at">element</span>={<span class="tg">&lt;NotFound /&gt;</span>} <span class="tg">/&gt;</span>
+        <span class="tg">&lt;/Route&gt;</span>
+      <span class="tg">&lt;/Routes&gt;</span>
+    <span class="tg">&lt;/BrowserRouter&gt;</span>
+  );
+}
+
+<span class="cm">// Layout con Outlet</span>
+<span class="kw">function</span> <span class="fn">Layout</span>() {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;&gt;</span>
+      <span class="tg">&lt;nav&gt;</span><span class="tg">&lt;Link</span> <span class="at">to</span>=<span class="st">"/"</span><span class="tg">&gt;</span>Inicio<span class="tg">&lt;/Link&gt;</span><span class="tg">&lt;/nav&gt;</span>
+      <span class="tg">&lt;Outlet /&gt;</span>  <span class="cm">{/* rutas hijas */}</span>
+    <span class="tg">&lt;/&gt;</span>
+  );
+}
+
+<span class="cm">// Ruta protegida</span>
+<span class="kw">function</span> <span class="fn">Protected</span>({ children }) {
+  <span class="kw">const</span> { isAuthenticated } = <span class="fn">useAuth</span>();
+  <span class="kw">if</span> (!isAuthenticated) <span class="kw">return</span> <span class="tg">&lt;Navigate</span> <span class="at">to</span>=<span class="st">"/login"</span> <span class="at">replace</span> <span class="tg">/&gt;</span>;
+  <span class="kw">return</span> children;
+}</code></pre>
+
+<h2 id="nextjs-router">20. Next.js App Router</h2>
+<pre data-lang="structure"><code>app/
+├── layout.tsx          <span class="cm">// Layout raíz</span>
+├── page.tsx            <span class="cm">// Ruta: /</span>
+├── loading.tsx         <span class="cm">// UI de carga</span>
+├── error.tsx           <span class="cm">// Manejo de errores</span>
+├── blog/
+│   ├── page.tsx        <span class="cm">// /blog</span>
+│   └── [slug]/
+│       └── page.tsx    <span class="cm">// /blog/:slug (dinámica)</span>
+├── dashboard/
+│   ├── layout.tsx      <span class="cm">// Layout anidado</span>
+│   └── page.tsx        <span class="cm">// /dashboard</span></code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTES VIII-IX -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte VIII</div>
+  <div class="part-title">Formularios</div>
+</div>
+
+<h2 id="forms-basic">21. Controlados vs No Controlados</h2>
+<pre data-lang="tsx"><code><span class="cm">// CONTROLADO: React controla el valor</span>
+<span class="kw">const</span> [email, setEmail] = <span class="fn">useState</span>(<span class="st">''</span>);
+<span class="tg">&lt;input</span> <span class="at">value</span>={email} <span class="at">onChange</span>={(e) =&gt; <span class="fn">setEmail</span>(e.target.value)} <span class="tg">/&gt;</span>
+
+<span class="cm">// NO CONTROLADO: el DOM mantiene el estado</span>
+<span class="kw">const</span> ref = <span class="fn">useRef</span>(<span class="kw">null</span>);
+<span class="tg">&lt;input</span> <span class="at">ref</span>={ref} <span class="at">defaultValue</span>=<span class="st">""</span> <span class="tg">/&gt;</span>
+<span class="cm">// Leer: ref.current.value</span></code></pre>
+
+<h2 id="rhf">22. React Hook Form + Zod</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { useForm } <span class="kw">from</span> <span class="st">'react-hook-form'</span>;
+<span class="kw">import</span> { zodResolver } <span class="kw">from</span> <span class="st">'@hookform/resolvers/zod'</span>;
+<span class="kw">import</span> { z } <span class="kw">from</span> <span class="st">'zod'</span>;
+
+<span class="kw">const</span> schema = z.<span class="fn">object</span>({
+  nombre: z.<span class="fn">string</span>().<span class="fn">min</span>(<span class="nr">2</span>, <span class="st">'Mínimo 2 caracteres'</span>),
+  email: z.<span class="fn">string</span>().<span class="fn">email</span>(<span class="st">'Email inválido'</span>),
+  password: z.<span class="fn">string</span>().<span class="fn">min</span>(<span class="nr">8</span>).<span class="fn">regex</span>(<span class="st">/[A-Z]/</span>, <span class="st">'Una mayúscula'</span>),
+});
+
+<span class="kw">const</span> { register, handleSubmit, formState: { errors, isSubmitting } } =
+  <span class="fn">useForm</span>({ resolver: <span class="fn">zodResolver</span>(schema) });
+
+<span class="tg">&lt;form</span> <span class="at">onSubmit</span>={<span class="fn">handleSubmit</span>(onSubmit)}<span class="tg">&gt;</span>
+  <span class="tg">&lt;input</span> {...<span class="fn">register</span>(<span class="st">'nombre'</span>)} <span class="tg">/&gt;</span>
+  {errors.nombre &amp;&amp; <span class="tg">&lt;span&gt;</span>{errors.nombre.message}<span class="tg">&lt;/span&gt;</span>}
+<span class="tg">&lt;/form&gt;</span></code></pre>
+
+<div class="part-header">
+  <div class="part-number">Parte IX</div>
+  <div class="part-title">Estilado</div>
+</div>
+
+<h2 id="estilado">23. Opciones de Estilado</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Método</th><th>Ventajas</th><th>Desventajas</th></tr>
+  <tr><td>Tailwind CSS</td><td>Rapid prototyping, design system</td><td>Clases largas</td></tr>
+  <tr><td>CSS Modules</td><td>Scoped por defecto</td><td>Sintaxis verbosa</td></tr>
+  <tr><td>Styled Components</td><td>CSS-in-JS dinámico</td><td>Runtime overhead</td></tr>
+  <tr><td>Vanilla CSS + BEM</td><td>Sin dependencias</td><td>Scope global</td></tr>
+</table>
+</div>
+
+<h3>Tailwind CSS (Recomendado)</h3>
+<pre data-lang="tsx"><code><span class="kw">import</span> { clsx } <span class="kw">from</span> <span class="st">'clsx'</span>;
+
+<span class="kw">function</span> <span class="fn">Button</span>({ variant = <span class="st">'primary'</span>, disabled, children }) {
+  <span class="kw">return</span> (
+    <span class="tg">&lt;button</span> <span class="at">className</span>={<span class="fn">clsx</span>(
+      <span class="st">'px-4 py-2 rounded-md font-medium transition-colors'</span>,
+      {
+        <span class="st">'bg-blue-600 text-white hover:bg-blue-700'</span>: variant === <span class="st">'primary'</span>,
+        <span class="st">'bg-gray-200 text-gray-800'</span>: variant === <span class="st">'secondary'</span>,
+        <span class="st">'opacity-50 cursor-not-allowed'</span>: disabled,
+      }
+    )}<span class="tg">&gt;</span>{children}<span class="tg">&lt;/button&gt;</span>
+  );
+}</code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE X -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte X</div>
+  <div class="part-title">Patrones Avanzados</div>
+</div>
+
+<h2 id="compound">24. Compound Components</h2>
+<pre data-lang="tsx"><code><span class="cm">// API declarativa y limpia</span>
+<span class="tg">&lt;Tabs</span> <span class="at">defaultValue</span>=<span class="st">"tab1"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;TabList&gt;</span>
+    <span class="tg">&lt;Tab</span> <span class="at">value</span>=<span class="st">"tab1"</span><span class="tg">&gt;</span>General<span class="tg">&lt;/Tab&gt;</span>
+    <span class="tg">&lt;Tab</span> <span class="at">value</span>=<span class="st">"tab2"</span><span class="tg">&gt;</span>Seguridad<span class="tg">&lt;/Tab&gt;</span>
+  <span class="tg">&lt;/TabList&gt;</span>
+  <span class="tg">&lt;TabPanel</span> <span class="at">value</span>=<span class="st">"tab1"</span><span class="tg">&gt;</span>Config general...<span class="tg">&lt;/TabPanel&gt;</span>
+  <span class="tg">&lt;TabPanel</span> <span class="at">value</span>=<span class="st">"tab2"</span><span class="tg">&gt;</span>Contraseñas y 2FA...<span class="tg">&lt;/TabPanel&gt;</span>
+<span class="tg">&lt;/Tabs&gt;</span></code></pre>
+
+<h2 id="render-props">25. Render Props y HOCs</h2>
+<pre data-lang="tsx"><code><span class="cm">// HOC: envolver componente</span>
+<span class="kw">function</span> <span class="fn">withAuth</span>(Component) {
+  <span class="kw">return function</span> <span class="fn">Auth</span>(props) {
+    <span class="kw">const</span> { isAuthenticated } = <span class="fn">useAuth</span>();
+    <span class="kw">if</span> (!isAuthenticated) <span class="kw">return</span> <span class="tg">&lt;Navigate</span> <span class="at">to</span>=<span class="st">"/login"</span> <span class="tg">/&gt;</span>;
+    <span class="kw">return</span> <span class="tg">&lt;Component</span> {...props} <span class="tg">/&gt;</span>;
+  };
+}
+<span class="cm">// NOTA: Prefiere custom hooks sobre HOCs y render props</span></code></pre>
+
+<h2 id="error-boundary">26. Error Boundaries</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { ErrorBoundary } <span class="kw">from</span> <span class="st">'react-error-boundary'</span>;
+
+<span class="tg">&lt;ErrorBoundary</span>
+  <span class="at">FallbackComponent</span>={ErrorFallback}
+  <span class="at">onReset</span>={() =&gt; queryClient.<span class="fn">invalidateQueries</span>()}
+<span class="tg">&gt;</span>
+  <span class="tg">&lt;App /&gt;</span>
+<span class="tg">&lt;/ErrorBoundary&gt;</span></code></pre>
+
+<h2 id="suspense">27. Suspense y Lazy Loading</h2>
+<pre data-lang="tsx"><code><span class="kw">const</span> Dashboard = <span class="fn">lazy</span>(() =&gt; <span class="kw">import</span>(<span class="st">'./pages/Dashboard'</span>));
+
+<span class="tg">&lt;Suspense</span> <span class="at">fallback</span>={<span class="tg">&lt;Spinner /&gt;</span>}<span class="tg">&gt;</span>
+  <span class="tg">&lt;Routes&gt;</span>
+    <span class="tg">&lt;Route</span> <span class="at">path</span>=<span class="st">"/dashboard"</span> <span class="at">element</span>={<span class="tg">&lt;Dashboard /&gt;</span>} <span class="tg">/&gt;</span>
+  <span class="tg">&lt;/Routes&gt;</span>
+<span class="tg">&lt;/Suspense&gt;</span></code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE XI-XII -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte XI</div>
+  <div class="part-title">Testing</div>
+</div>
+
+<h2 id="testing">28. Testing en React</h2>
+<pre data-lang="tsx"><code><span class="kw">import</span> { render, screen } <span class="kw">from</span> <span class="st">'@testing-library/react'</span>;
+<span class="kw">import</span> userEvent <span class="kw">from</span> <span class="st">'@testing-library/user-event'</span>;
+
+<span class="fn">describe</span>(<span class="st">'Counter'</span>, () =&gt; {
+  <span class="fn">it</span>(<span class="st">'incrementa al click'</span>, <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> user = userEvent.<span class="fn">setup</span>();
+    <span class="fn">render</span>(<span class="tg">&lt;Counter /&gt;</span>);
+
+    <span class="kw">await</span> user.<span class="fn">click</span>(screen.<span class="fn">getByText</span>(<span class="st">'+1'</span>));
+    <span class="fn">expect</span>(screen.<span class="fn">getByText</span>(<span class="st">'Contador: 1'</span>)).<span class="fn">toBeInTheDocument</span>();
+  });
+});</code></pre>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Tipo</th><th>Herramienta</th><th>Qué testea</th></tr>
+  <tr><td>Unitario</td><td>Vitest</td><td>Hooks, utilidades, funciones puras</td></tr>
+  <tr><td>Componente</td><td>React Testing Library</td><td>Renderizado, interacción</td></tr>
+  <tr><td>End-to-End</td><td>Playwright / Cypress</td><td>Flujos completos en navegador</td></tr>
+  <tr><td>Visual</td><td>Storybook + Chromatic</td><td>Regresiones visuales</td></tr>
+</table>
+</div>
+
+<div class="part-header">
+  <div class="part-number">Parte XII</div>
+  <div class="part-title">Rendimiento y Optimización</div>
+</div>
+
+<h2 id="rendimiento">29. Técnicas de Optimización</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Técnica</th><th>Cuándo usar</th><th>Cómo</th></tr>
+  <tr><td>React.memo</td><td>Re-renders innecesarios</td><td><code>memo(Component)</code></td></tr>
+  <tr><td>useMemo</td><td>Cálculos costosos</td><td><code>useMemo(() => compute(), [deps])</code></td></tr>
+  <tr><td>useCallback</td><td>Funciones a componentes memo</td><td><code>useCallback(() => fn(), [deps])</code></td></tr>
+  <tr><td>Lazy loading</td><td>Rutas y componentes pesados</td><td><code>lazy(() => import(...))</code></td></tr>
+  <tr><td>Virtualización</td><td>Listas de 1000+ items</td><td>@tanstack/react-virtual</td></tr>
+  <tr><td>Server Components</td><td>Reducir JS del cliente</td><td>RSC en Next.js</td></tr>
+</table>
+</div>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE XIII -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte XIII</div>
+  <div class="part-title">Next.js: El Framework React</div>
+</div>
+
+<h2 id="nextjs">30. ¿Por Qué Next.js?</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Característica</th><th>Descripción</th></tr>
+  <tr><td>App Router</td><td>Routing basado en carpetas con layouts anidados</td></tr>
+  <tr><td>Server Components</td><td>Renderizado en servidor por defecto</td></tr>
+  <tr><td>Server Actions</td><td>Mutaciones sin API manual</td></tr>
+  <tr><td>Streaming</td><td>Envío progresivo de HTML con Suspense</td></tr>
+  <tr><td>Image Optimization</td><td>next/image con lazy loading y formatos modernos</td></tr>
+  <tr><td>Middleware</td><td>Lógica en el edge (auth, redirects, i18n)</td></tr>
+  <tr><td>ISR</td><td>Regeneración incremental de páginas estáticas</td></tr>
+</table>
+</div>
+
+<h2 id="server-actions">31. Server Actions</h2>
+<pre data-lang="tsx"><code><span class="st">'use server'</span>;
+<span class="kw">import</span> { revalidatePath } <span class="kw">from</span> <span class="st">'next/cache'</span>;
+<span class="kw">import</span> { redirect } <span class="kw">from</span> <span class="st">'next/navigation'</span>;
+
+<span class="kw">export async function</span> <span class="fn">createPost</span>(formData: FormData) {
+  <span class="kw">const</span> title = formData.<span class="fn">get</span>(<span class="st">'title'</span>);
+  <span class="kw">await</span> db.post.<span class="fn">create</span>({ data: { title } });
+  <span class="fn">revalidatePath</span>(<span class="st">'/blog'</span>);
+  <span class="fn">redirect</span>(<span class="st">'/blog'</span>);
+}
+
+<span class="cm">// Usar directamente en form</span>
+<span class="tg">&lt;form</span> <span class="at">action</span>={createPost}<span class="tg">&gt;</span>
+  <span class="tg">&lt;input</span> <span class="at">name</span>=<span class="st">"title"</span> <span class="at">required</span> <span class="tg">/&gt;</span>
+  <span class="tg">&lt;button&gt;</span>Publicar<span class="tg">&lt;/button&gt;</span>
+<span class="tg">&lt;/form&gt;</span></code></pre>
+
+<h2 id="fetching-next">32. Fetching de Datos en Next.js</h2>
+<pre data-lang="tsx"><code><span class="cm">// Server Component: fetch directo</span>
+<span class="kw">async function</span> <span class="fn">BlogPage</span>() {
+  <span class="kw">const</span> posts = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'https://api.example.com/posts'</span>, {
+    next: { revalidate: <span class="nr">3600</span> },  <span class="cm">// ISR: revalidar cada hora</span>
+  }).<span class="fn">then</span>(r =&gt; r.<span class="fn">json</span>());
+
+  <span class="kw">return</span> posts.<span class="fn">map</span>(p =&gt; <span class="tg">&lt;PostCard</span> <span class="at">key</span>={p.id} <span class="at">post</span>={p} <span class="tg">/&gt;</span>);
+}
+
+<span class="cm">// Parallel fetching (evitar cascadas)</span>
+<span class="kw">const</span> [users, analytics] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  <span class="fn">getUsers</span>(), <span class="fn">getAnalytics</span>(),
+]);</code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE XIV-XV -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte XIV</div>
+  <div class="part-title">Despliegue y Producción</div>
+</div>
+
+<h2 id="deploy">33. Opciones de Despliegue</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Plataforma</th><th>Tipo</th><th>Ideal para</th></tr>
+  <tr><td>Vercel</td><td>Serverless / Edge</td><td>Next.js (nativo)</td></tr>
+  <tr><td>Netlify</td><td>Serverless / CDN</td><td>SPAs y sitios estáticos</td></tr>
+  <tr><td>Cloudflare Pages</td><td>Edge</td><td>Apps con Workers</td></tr>
+  <tr><td>Docker + VPS</td><td>Self-hosted</td><td>Control total</td></tr>
+  <tr><td>Railway / Render</td><td>PaaS</td><td>Prototipos y startups</td></tr>
+</table>
+</div>
+
+<pre data-lang="dockerfile"><code><span class="cm"># Docker para Next.js</span>
+<span class="kw">FROM</span> node:20-alpine <span class="kw">AS</span> build
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> package*.json ./
+<span class="kw">RUN</span> npm ci
+<span class="kw">COPY</span> . .
+<span class="kw">RUN</span> npm run build
+
+<span class="kw">FROM</span> node:20-alpine
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> --from=build /app/.next/standalone ./
+<span class="kw">COPY</span> --from=build /app/.next/static ./.next/static
+<span class="kw">COPY</span> --from=build /app/public ./public
+<span class="kw">EXPOSE</span> 3000
+<span class="kw">CMD</span> ["node", "server.js"]</code></pre>
+
+<div class="part-header">
+  <div class="part-number">Parte XV</div>
+  <div class="part-title">Ecosistema y Herramientas</div>
+</div>
+
+<h2 id="ui-libs">34. Librerías UI</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Librería</th><th>Enfoque</th><th>Estilo</th></tr>
+  <tr><td>shadcn/ui</td><td>Componentes copiables</td><td>Tailwind + Radix</td></tr>
+  <tr><td>Radix UI</td><td>Primitivos headless</td><td>Sin estilos</td></tr>
+  <tr><td>Material UI</td><td>Material Design</td><td>Emotion</td></tr>
+  <tr><td>Mantine</td><td>Componentes + hooks</td><td>Estilos propios</td></tr>
+  <tr><td>Ant Design</td><td>Suite enterprise</td><td>Estilos propios</td></tr>
+</table>
+</div>
+
+<h2 id="ecosistema">35. Paquetes Esenciales</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Paquete</th><th>Propósito</th></tr>
+  <tr><td>@tanstack/react-query</td><td>Cache y sync de datos del servidor</td></tr>
+  <tr><td>zustand</td><td>Estado global ligero</td></tr>
+  <tr><td>react-hook-form + zod</td><td>Formularios con validación</td></tr>
+  <tr><td>framer-motion</td><td>Animaciones declarativas</td></tr>
+  <tr><td>@tanstack/react-table</td><td>Tablas headless</td></tr>
+  <tr><td>recharts / nivo</td><td>Gráficas y visualización</td></tr>
+  <tr><td>date-fns / dayjs</td><td>Manipulación de fechas</td></tr>
+  <tr><td>i18next</td><td>Internacionalización</td></tr>
+  <tr><td>next-auth (Auth.js)</td><td>Autenticación para Next.js</td></tr>
+  <tr><td>prisma</td><td>ORM TypeScript</td></tr>
+  <tr><td>trpc</td><td>APIs end-to-end type-safe</td></tr>
+  <tr><td>storybook</td><td>Desarrollo de componentes</td></tr>
+  <tr><td>msw</td><td>Mock de APIs</td></tr>
+</table>
+</div>
+
+<h2 id="a11y">36. Accesibilidad (a11y)</h2>
+<pre data-lang="tsx"><code><span class="cm">// ✅ HTML semántico</span>
+<span class="tg">&lt;button&gt;</span>Enviar<span class="tg">&lt;/button&gt;</span>
+<span class="cm">// ❌ No semántico</span>
+<span class="tg">&lt;div</span> <span class="at">onClick</span>={submit}<span class="tg">&gt;</span>Enviar<span class="tg">&lt;/div&gt;</span>
+
+<span class="cm">// Labels en formularios</span>
+<span class="tg">&lt;label</span> <span class="at">htmlFor</span>={id}<span class="tg">&gt;</span>Email<span class="tg">&lt;/label&gt;</span>
+<span class="tg">&lt;input</span> <span class="at">id</span>={id} <span class="at">type</span>=<span class="st">"email"</span> <span class="at">aria-required</span>=<span class="st">"true"</span> <span class="tg">/&gt;</span>
+
+<span class="cm">// Roles ARIA</span>
+<span class="tg">&lt;div</span> <span class="at">role</span>=<span class="st">"alert"</span> <span class="at">aria-live</span>=<span class="st">"polite"</span><span class="tg">&gt;</span>
+  {error &amp;&amp; <span class="tg">&lt;p&gt;</span>{error}<span class="tg">&lt;/p&gt;</span>}
+<span class="tg">&lt;/div&gt;</span></code></pre>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- PARTE XVI — RUTA -->
+<!-- ════════════════════════════════════════════════ -->
+<div class="part-header">
+  <div class="part-number">Parte XVI</div>
+  <div class="part-title">Ruta de Aprendizaje y Recursos</div>
+</div>
+
+<h2 id="ruta">37. Fases de Aprendizaje</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Fase</th><th>Temas</th><th>Duración</th></tr>
+  <tr><td>1. Principiante</td><td>JSX, componentes, props, useState, useEffect, listas</td><td>2-3 semanas</td></tr>
+  <tr><td>2. Intermedio</td><td>useRef, useReducer, Context, custom hooks, React Router</td><td>3-4 semanas</td></tr>
+  <tr><td>3. Avanzado</td><td>TypeScript, TanStack Query, Zustand, testing, patrones</td><td>4-6 semanas</td></tr>
+  <tr><td>4. Fullstack</td><td>Next.js, Server Components, Server Actions, Prisma</td><td>4-6 semanas</td></tr>
+  <tr><td>5. Experto</td><td>Arquitectura, design systems, monorepos, CI/CD</td><td>Continuo</td></tr>
+</table>
+</div>
+
+<h2 id="recursos">38. Recursos Clave</h2>
+<div class="highlight">
+  <strong>react.dev</strong> — La documentación oficial, completamente reescrita. Tu primera referencia siempre.
+</div>
+<p><strong style="color:var(--react-cyan)">Tutorial interactivo:</strong> react.dev/learn — El mejor punto de partida.</p>
+<p><strong style="color:var(--react-cyan)">Next.js Docs:</strong> nextjs.org/docs — Documentación completa del framework.</p>
+<p><strong style="color:var(--react-cyan)">TanStack:</strong> tanstack.com — Query, Router, Table, Virtual y más.</p>
+<p><strong style="color:var(--react-cyan)">Patterns.dev:</strong> patterns.dev — Patrones de diseño para React moderno.</p>
+<p><strong style="color:var(--react-cyan)">Kent C. Dodds:</strong> kentcdodds.com — Testing, patrones y buenas prácticas.</p>
+
+<h2 id="consejos">39. Consejos Finales</h2>
+<p><strong>1.</strong> Lee la documentación oficial de <code>react.dev</code> antes que cualquier curso. Es la mejor referencia.</p>
+<p><strong>2.</strong> Usa TypeScript desde el día uno. La experiencia de desarrollo mejora enormemente.</p>
+<p><strong>3.</strong> Empieza con un proyecto real: un clon de Twitter, un dashboard, un e-commerce.</p>
+<p><strong>4.</strong> No optimices prematuramente. Aprende memo, useMemo, useCallback pero úsalos solo con evidencia.</p>
+<p><strong>5.</strong> Domina los fundamentos de JavaScript: closures, destructuring, async/await, módulos ES.</p>
+<p><strong>6.</strong> Escribe tests desde el principio con React Testing Library. Testea comportamiento, no implementación.</p>
+<p><strong>7.</strong> Usa Vite para SPAs y Next.js para apps fullstack. No uses Create React App.</p>
+<p><strong>8.</strong> Mantén los componentes pequeños. Si tiene más de 200 líneas, divídelo.</p>
+<p><strong>9.</strong> Prefiere Server Components cuando no necesites interactividad.</p>
+<p><strong>10.</strong> Contribuir al ecosistema open source es el camino más rápido a nivel experto.</p>
+
+</main>
+
+<footer>
+  React — Guía de Cero a Experto · 2026 · 16 partes · 39 capítulos
+</footer>
+
+<!-- BACK TO TOP -->
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0})">↑</button>
+
+<script>
+// Sidebar toggle
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.querySelector('.sidebar-overlay').classList.toggle('show');
+}
+// Close sidebar on link click
+document.querySelectorAll('.sidebar a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+    document.querySelector('.sidebar-overlay').classList.remove('show');
+  });
+});
+// Back to top visibility
+window.addEventListener('scroll', () => {
+  document.getElementById('toTop').classList.toggle('show', window.scrollY > 600);
+});
+</script>
+</body>
+</html>
